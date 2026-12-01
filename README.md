@@ -23,3 +23,7 @@ Abre http://localhost:4317. El servidor solo escucha en `127.0.0.1`.
 
 - Con "Permitir editar archivos", los agentes pueden ejecutar comandos en la carpeta elegida. Úsalo solo en carpetas con respaldo.
 - Los nombres de modelos de `agy` cambian: revisa `agy models` y ajusta [router.js](router.js).
+
+## Licencia
+
+MIT, ver [LICENSE](LICENSE).
