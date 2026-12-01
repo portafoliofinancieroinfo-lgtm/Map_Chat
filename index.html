@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Switch</title>
+<style>
+  :root { --bg:#f6f5f1; --panel:#fff; --ink:#1d1d1b; --mute:#6b6a65; --line:#e3e1da; --claude:#c96442; --agy:#2f6fde; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-columns:300px 1fr; height:100vh; }
+  aside { border-right:1px solid var(--line); padding:18px; overflow:auto; background:var(--panel); }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:20px 0 8px; }
+  .agent { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:13px; }
+  .agent b { display:block; } .tag { font-size:11px; color:var(--mute); }
+  .pool-claude { border-left:4px solid var(--claude); } .pool-antigravity { border-left:4px solid var(--agy); }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:2px 0 8px; } .bar div { height:100%; }
+  ul { margin:0; padding-left:18px; font-size:13px; }
+  main { display:flex; flex-direction:column; min-width:0; }
+  #log { flex:1; overflow:auto; padding:24px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width:760px; padding:10px 14px; border-radius:10px; white-space:pre-wrap; word-wrap:break-word; }
+  .bot { white-space:normal; } .bot p, .bot ul, .bot ol, .bot h4 { margin:0 0 8px; } .bot h4 { font-size:15px; }
+  .bot code { background:var(--bg); border-radius:4px; padding:0 4px; font-size:13px; }
+  .code { position:relative; margin:0 0 8px; } .code pre { margin:0; padding:10px; background:var(--bg); border:1px solid var(--line); border-radius:8px; overflow:auto; white-space:pre; } .code pre code { padding:0; }
+  .copy { position:absolute; top:4px; right:4px; height:26px; font-size:12px; }
+  details { font-size:12px; color:var(--mute); margin-bottom:6px; } summary { cursor:pointer; }
+  .stop { margin-left:8px; height:26px; font-size:12px; }
+  .user { align-self:flex-end; background:var(--ink); color:#fff; }
+  .bot { align-self:flex-start; background:var(--panel); border:1px solid var(--line); }
+  .meta { font-size:12px; color:var(--mute); margin-bottom:4px; }
+  form { display:flex; gap:8px; padding:14px; border-top:1px solid var(--line); background:var(--panel); }
+  textarea { flex:1; resize:none; height:56px; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  select, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:0 12px; background:var(--panel); }
+  button { background:var(--ink); color:#fff; border:0; } button:disabled { opacity:.5; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px 0; background:var(--panel); border-top:1px solid var(--line); font-size:13px; }
+  .tools button, .tools input[type=text] { height:32px; background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  .tools input[type=text] { border-radius:8px; padding:0 8px; width:170px; }
+  #cwd { color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:320px; }
+  .chip { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:2px 8px; }
+  form { border-top:0; }
+  .approval { border:2px solid var(--claude); width:100%; max-width:760px; }
+  .approval textarea { width:100%; height:200px; margin:6px 0; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; resize:vertical; }
+  .approval .row { display:flex; gap:8px; } .approval button { height:34px; padding:0 14px; }
+  .approval .secondary { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  .chatrow { display:flex; gap:4px; margin-bottom:4px; }
+  .chatrow .open { flex:1; min-width:0; text-align:left; background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:6px 8px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chatrow.on .open { border-color:var(--ink); font-weight:600; }
+  .chatrow .del { width:28px; background:var(--panel); color:var(--mute); border:1px solid var(--line); }
+  #notes { width:100%; height:90px; border:1px solid var(--line); border-radius:8px; padding:6px; font:inherit; font-size:13px; resize:vertical; }
+  h2 .mini { float:right; height:22px; font-size:12px; text-transform:none; letter-spacing:0; padding:0 8px; }
+  :focus-visible { outline:2px solid var(--agy); outline-offset:2px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Agent Switch</h1>
+  <div class="tag">Enruta cada tarea al agente más barato capaz, repartiendo la cuota entre Claude y Antigravity.</div>
+  <h2>Conversaciones <button type="button" id="newchat" class="mini">+ Nueva</button></h2><div id="chats"></div>
+  <h2>Memoria permanente</h2>
+  <textarea id="notes" aria-label="Notas permanentes" placeholder="Hechos y reglas que todos los agentes deben recordar (ej.: «trabajo en contabilidad colombiana», «responde corto»)"></textarea>
+  <h2>Cuota usada (costo)</h2><div id="usage"></div>
+  <h2>Agentes</h2><div id="agents"></div>
+  <h2>GitHub</h2><div id="github" class="tag"></div>
+  <h2>MCP Claude (terminal)</h2><ul id="mcp-claude"></ul>
+  <h2>MCP Antigravity</h2><ul id="mcp-antigravity"></ul>
+</aside>
+<main>
+  <div id="log" aria-live="polite"></div>
+  <div class="tools">
+    <button type="button" id="pick">📁 Carpeta</button><span id="cwd" title=""></span>
+    <input type="text" id="repo" placeholder="dueño/repo" aria-label="Repositorio de GitHub"><button type="button" id="clone">Clonar y abrir</button>
+    <button type="button" id="attach">📎 Adjuntar</button><input type="file" id="files" multiple hidden>
+    <span id="chips"></span>
+    <label><input type="checkbox" id="edits"> Permitir editar archivos</label>
+    <label><input type="checkbox" id="plan" checked> Revisar plan antes de ejecutar</label>
+  </div>
+  <form id="f">
+    <label for="agent" class="tag" hidden>Agente</label>
+    <select id="agent" aria-label="Agente"><option value="auto">Auto (ahorro)</option></select>
+    <textarea id="msg" placeholder="Escribe una tarea… (Enter envía, Shift+Enter salto de línea)" aria-label="Mensaje"></textarea>
+    <button id="send">Enviar</button>
+  </form>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+let files = [];
+const toB64 = (f) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
+const showCwd = (p) => { $('cwd').textContent = p; $('cwd').title = p; };
+const renderChips = () => { $('chips').innerHTML = files.map((f) => `<span class="chip">${esc(f.name)}</span>`).join(' '); };
+async function post(url, body) {
+  const j = await (await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) })).json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+$('pick').onclick = async () => { try { showCwd((await post('/api/folder', {})).cwd); } catch (e) { alert(e.message); } };
+$('clone').onclick = async () => {
+  $('clone').disabled = true;
+  try { showCwd((await post('/api/clone', { repo: $('repo').value })).cwd); } catch (e) { alert(e.message); }
+  $('clone').disabled = false;
+};
+$('attach').onclick = () => $('files').click();
+$('files').onchange = () => { files = [...files, ...$('files').files]; $('files').value = ''; renderChips(); };
+
+function renderUsage(u) {
+  const max = Math.max(1, ...Object.values(u));
+  $('usage').innerHTML = Object.entries(u).map(([p, v]) =>
+    `<div class="tag">${p}: ${v}</div><div class="bar"><div style="width:${v / max * 100}%;background:var(--${p === 'claude' ? 'claude' : 'agy'})"></div></div>`).join('');
+}
+
+async function load() {
+  const s = await (await fetch('/api/state')).json();
+  renderUsage(s.usage); showCwd(s.cwd);
+  $('github').textContent = s.github ? 'Conectado como ' + s.github : 'No conectado (ejecuta gh auth login)';
+  $('agents').innerHTML = s.agents.map((a) => `<div class="agent pool-${a.pool}"><b>${esc(a.name)}</b>
+    <span class="tag">${a.cli} · ${esc(a.model)} · costo ${a.cost}</span><div class="tag">${a.skills.map(esc).join(', ')}</div></div>`).join('');
+  if ($('agent').options.length === 1) for (const a of s.agents) $('agent').add(new Option(a.name, a.id));
+  for (const p of ['claude', 'antigravity'])
+    $('mcp-' + p).innerHTML = s.mcp[p].length ? s.mcp[p].map((m) => `<li>${esc(m.name)}</li>`).join('') : '<li class="tag">cargando o ninguna…</li>';
+}
+
+const inline = (t) => t.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+// Markdown mínimo y seguro: todo se escapa con esc() antes de aplicar formato.
+function md(text) {
+  return String(text).split('```').map((seg, i) => {
+    if (i % 2) return `<div class="code"><button type="button" class="copy">Copiar</button><pre><code>${esc(seg.replace(/^[^\n]*\n/, ''))}</code></pre></div>`;
+    let out = '', list = '', para = [];
+    const endPara = () => { if (para.length) out += `<p>${para.join('<br>')}</p>`; para = []; };
+    const endList = () => { if (list) out += `</${list}>`; list = ''; };
+    for (const line of esc(seg).split('\n')) {
+      let m;
+      if ((m = line.match(/^#{1,6}\s+(.*)/))) { endPara(); endList(); out += `<h4>${inline(m[1])}</h4>`; }
+      else if ((m = line.match(/^\s*(?:([-*])|\d+\.)\s+(.*)/))) { endPara(); const t = m[1] ? 'ul' : 'ol'; if (list !== t) { endList(); out += `<${t}>`; list = t; } out += `<li>${inline(m[2])}</li>`; }
+      else if (!line.trim()) { endPara(); endList(); }
+      else { endList(); para.push(inline(line)); }
+    }
+    endPara(); endList();
+    return out;
+  }).join('');
+}
+$('log').addEventListener('click', (e) => {
+  if (!e.target.classList.contains('copy')) return;
+  const b = e.target;
+  navigator.clipboard.writeText(b.nextElementSibling.textContent).then(() => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1500); }, () => { b.textContent = 'No se pudo'; });
+});
+
+function add(cls, text, metaHtml) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.innerHTML = (metaHtml || '') + (cls === 'bot' ? md(text) : esc(text));
+  $('log').append(d); d.scrollIntoView();
+  return d;
+}
+
+// Envía una petición y pinta la respuesta en vivo. Devuelve {text, meta, done} o null si falló o se detuvo.
+async function ask({ message, sent = [], agentId, allowEdits, phase }) {
+  const wait = add('bot', '');
+  const chat = cur; // si cambias de conversación mientras responde, el mensaje se guarda en la de origen
+  const t0 = Date.now(), ac = new AbortController();
+  const label = document.createElement('span'), stop = document.createElement('button');
+  const tick = () => { label.textContent = `Pensando… ${Math.floor((Date.now() - t0) / 1000)} s`; };
+  stop.type = 'button'; stop.className = 'stop'; stop.textContent = 'Detener'; stop.onclick = () => ac.abort();
+  tick(); wait.append(label, stop);
+  const timer = setInterval(tick, 1000);
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{ 'Content-Type':'application/json' }, signal: ac.signal,
+      body: JSON.stringify({ message, history: chat.msgs, agentId, files: sent, allowEdits, phase }) });
+    if (!r.ok) throw new Error((await r.json()).error || 'error del servidor');
+    // El servidor envía una línea JSON por evento: meta → text… → done.
+    let meta = null, text = '', done = null, raf = 0, buf = '';
+    const metaHtml = (secs) => meta ? `<div class="meta">${esc(meta.agentName)} · ${esc(meta.pool)}${phase === 'plan' ? ' · plan' : ''}${secs ? ' · ' + secs : ''}${done && !done.ok ? ' · ⚠ error' : ''}</div><details><summary>Por qué este agente</summary>${esc(meta.reason)}</details>` : '';
+    const paint = () => { // agrupa repintados: como mucho uno por fotograma
+      raf = 0;
+      wait.innerHTML = metaHtml() + (text ? md(text) : '');
+      if (!done) { tick(); wait.append(label, stop); }
+      wait.scrollIntoView({ block: 'end' });
+    };
+    const handle = (ev) => {
+      if (ev.type === 'meta') meta = ev;
+      else if (ev.type === 'text') text += ev.t;
+      else if (ev.type === 'done') { done = ev; text = ev.text; }
+      else if (ev.type === 'error') throw new Error(ev.error);
+      if (ev.type !== 'done' && !raf) raf = requestAnimationFrame(paint);
+    };
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      buf += value;
+      const lines = buf.split('\n'); buf = lines.pop();
+      lines.filter(Boolean).forEach((l) => handle(JSON.parse(l)));
+    }
+    if (!done) throw new Error('la conexión se cortó antes de terminar');
+    cancelAnimationFrame(raf);
+    wait.innerHTML = metaHtml(((Date.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s') + md(text)
+      + (done.diff ? `<details open><summary>Archivos cambiados (git status)</summary><pre>${esc(done.diff)}</pre></details>` : '');
+    chat.msgs.push({ role:'user', text:message }, { role:'assistant', text });
+    chat.msgs.splice(0, Math.max(0, chat.msgs.length - 200)); // tope: últimos 200 mensajes
+    if (chat.title === 'Nueva conversación') chat.title = message.slice(0, 40);
+    renderChats(); saveMem();
+    renderUsage(done.usage);
+    return { text, meta, done };
+  } catch (err) {
+    if (err.name === 'AbortError') wait.append(' — Detenido por el usuario'); // conserva lo ya escrito
+    else wait.append(`\nError: ${err.message}`);
+    label.remove(); stop.remove();
+    return null;
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+// Puerta de aprobación: el plan es editable y nada se ejecuta hasta pulsar "Aprobar".
+function showApproval(message, plan) {
+  const card = document.createElement('div');
+  card.className = 'msg bot approval';
+  card.innerHTML = '<div class="meta">Revisa y edita el plan. Nada se ejecuta hasta que lo apruebes.</div>'
+    + '<textarea aria-label="Plan editable"></textarea><div class="row"><button type="button" class="ok">Aprobar y ejecutar</button>'
+    + '<button type="button" class="secondary no">Descartar</button></div>';
+  const ta = card.querySelector('textarea');
+  ta.value = plan.text;
+  $('log').append(card); card.scrollIntoView({ block: 'end' }); ta.focus();
+  card.querySelector('.no').onclick = () => { card.textContent = 'Plan descartado.'; };
+  card.querySelector('.ok').onclick = async () => {
+    const approved = ta.value.trim();
+    if (!approved) return;
+    card.textContent = 'Plan aprobado: ejecutando…';
+    $('send').disabled = true;
+    // Se mantiene el mismo agente que planificó: ya conoce la tarea.
+    await ask({ message: `Ejecuta exactamente este plan aprobado por el usuario, sin añadir pasos.\n\nPlan:\n${approved}\n\nTarea original: ${message}`,
+      agentId: plan.meta.agent, allowEdits: true });
+    $('send').disabled = false; $('msg').focus();
+  };
+}
+
+$('f').onsubmit = async (e) => {
+  e.preventDefault();
+  const message = $('msg').value.trim();
+  if (!message) return;
+  $('msg').value = ''; $('send').disabled = true;
+  const sent = await Promise.all(files.map(async (f) => ({ name: f.name, data: await toB64(f) })));
+  add('user', message + (files.length ? '\n📎 ' + files.map((f) => f.name).join(', ') : ''));
+  files = []; renderChips();
+  const allowEdits = $('edits').checked, planFirst = allowEdits && $('plan').checked;
+  const res = await ask({ message, sent, agentId: $('agent').value, allowEdits, phase: planFirst ? 'plan' : undefined });
+  if (res && planFirst) showApproval(message, res);
+  $('send').disabled = false; $('msg').focus();
+};
+$('msg').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } };
+// --- Memoria entre sesiones ---
+let mem = { notes: '', chats: [] }, cur = null, saveT = 0;
+const saveMem = (now) => { clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/memory', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(mem) }), now ? 0 : 300); };
+function renderChats() {
+  $('chats').innerHTML = mem.chats.map((c) => `<div class="chatrow${c === cur ? ' on' : ''}" data-id="${esc(c.id)}"><button type="button" class="open">${esc(c.title)}</button><button type="button" class="del" aria-label="Borrar conversación">×</button></div>`).join('');
+}
+function openChat(c) {
+  cur = c; $('log').innerHTML = '';
+  for (const m of c.msgs) add(m.role === 'user' ? 'user' : 'bot', m.text);
+  renderChats();
+}
+function newChat() {
+  const c = { id: String(Date.now()), title: 'Nueva conversación', msgs: [] };
+  mem.chats.unshift(c); openChat(c); saveMem();
+}
+$('newchat').onclick = newChat;
+$('notes').onchange = () => { mem.notes = $('notes').value; saveMem(true); };
+$('chats').onclick = (e) => {
+  const row = e.target.closest('.chatrow'); if (!row) return;
+  const c = mem.chats.find((x) => x.id === row.dataset.id);
+  if (!e.target.classList.contains('del')) return openChat(c);
+  if (!confirm('¿Borrar esta conversación?')) return;
+  mem.chats = mem.chats.filter((x) => x !== c); saveMem();
+  if (c !== cur) return renderChats();
+  mem.chats[0] ? openChat(mem.chats[0]) : newChat();
+};
+fetch('/api/memory').then((r) => r.json()).then((m) => { mem = m; $('notes').value = m.notes || ''; mem.chats.length ? openChat(mem.chats[0]) : newChat(); });
+load(); setTimeout(load, 15000);
+</script>
+</body>
+</html>
