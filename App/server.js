@@ -5,7 +5,7 @@ import { join, basename } from 'node:path';
 import { AGENTS, route } from './router.js';
 
 const PORT = process.env.PORT || 4317;
-const WORKDIR = new URL('./workspace/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+const WORKDIR = new URL('../Workspace/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
 const TIMEOUT_MS = 5 * 60_000;
 // shortcut: uso en memoria, se pierde al reiniciar; pasar a archivo si se quiere historial de cuota.
 const usage = { claude: 0, antigravity: 0 };

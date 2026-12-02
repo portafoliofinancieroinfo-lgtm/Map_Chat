@@ -1,3 +1,4 @@
-workspace/
+Workspace/
 node_modules/
+App/node_modules/
 .claude/
