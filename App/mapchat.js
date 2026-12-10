@@ -478,3 +478,20 @@ export function getMcpPresets() {
     },
   };
 }
+
+// --- Seguridad: defensa contra CSRF y DNS rebinding (el servidor lanza procesos) ---
+const HOSTS_LOCALES = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+
+function hostnameDe(valor) {
+  try {
+    return new URL(valor.includes('//') ? valor : `//${valor}`, 'http://x').hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+// Host debe ser loopback; si el navegador manda Origin, también. Curl y scripts (sin Origin) pasan.
+export function origenPermitido(headers) {
+  if (!HOSTS_LOCALES.has(hostnameDe(String(headers.host || '')))) return false;
+  return headers.origin === undefined || HOSTS_LOCALES.has(hostnameDe(String(headers.origin)));
+}

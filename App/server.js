@@ -9,6 +9,7 @@ import {
   createTaskManager,
   getMcpPresets,
   loadSelectedSkillsContext,
+  origenPermitido,
   refinePrompt,
   runProcess,
   scanSkills,
@@ -190,6 +191,7 @@ async function readJsonBody(req, res) {
 }
 
 http.createServer(async (req, res) => {
+  if (!origenPermitido(req.headers)) return send(res, 403, { error: 'Origen no permitido' });
   try {
     const urlPath = (req.url || '/').split('?')[0];
 

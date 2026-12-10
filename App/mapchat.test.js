@@ -11,6 +11,7 @@ import {
   createTaskManager,
   getMcpPresets,
   loadSelectedSkillsContext,
+  origenPermitido,
   refinePrompt,
   resolveCliCommand,
   scanSkills,
@@ -151,4 +152,14 @@ test('getMcpPresets expone familia Maps y configuracion MCP de Map_Coding', () =
   assert.equal(mkt.url, 'http://127.0.0.1:8766');
   assert.equal(presets.mcpConfig.mcpServers.map_coding.cwd, 'c:\\Proyectos\\Map_Studio');
   assert.deepEqual(presets.mcpConfig.mcpServers.map_coding.args, ['-m', 'Api.mcp_stdio']);
+});
+
+test('origenPermitido bloquea Host ajeno (DNS rebinding) y Origin externo (CSRF)', () => {
+  assert.equal(origenPermitido({ host: '127.0.0.1:4317' }), true);
+  assert.equal(origenPermitido({ host: 'localhost:4317', origin: 'http://localhost:4317' }), true);
+  assert.equal(origenPermitido({ host: '[::1]:4317', origin: 'http://[::1]:4317' }), true);
+  assert.equal(origenPermitido({ host: 'evil.com' }), false);
+  assert.equal(origenPermitido({ host: '127.0.0.1:4317', origin: 'https://evil.com' }), false);
+  assert.equal(origenPermitido({ host: '127.0.0.1:4317', origin: 'null' }), false);
+  assert.equal(origenPermitido({}), false);
 });
