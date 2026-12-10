@@ -1,0 +1,24 @@
+# Map_Chat · Agent Switch (Familia Maps)
+
+> Conmutador y chat web local que enruta cada tarea al agente más económico capaz de resolverla entre las CLI de Claude Code (`claude`) y Antigravity (`agy`), equilibrando cuota, reutilizando sus servidores MCP y aislando ediciones en `git worktree`.
+
+## Stack e identidad
+- Runtime: Node.js 20+ ESM (`"type": "module"`, cero dependencias npm externas) en `App/`.
+- Frontend: SPA ligera en `App/index.html` con tokens CSS en `:root`, iconos SVG inline, streaming NDJSON (`/api/chat`) y SSE (`/api/tareas/:id/stream`).
+- Servidor local: `http://127.0.0.1:4317` (`App/server.js`).
+- Persistencia fuera de Git: `Workspace/` (`memoria.json`, `adjuntos/`, `repos/`, `skills/`).
+- Integración Familia Maps: `Map_Coding` (`http://127.0.0.1:8765`) y `Map_Marketing` (`http://127.0.0.1:8766`).
+
+## Mapa de archivos reales (`App/`)
+- [App/package.json](App/package.json): scripts `npm start` (`node server.js`) y `npm test` (`node --test`).
+- [App/router.js](App/router.js): catálogo `AGENTS` (`haiku`, `flash`, `sonnet`, `gemini`, `opus`), `detectSkills` y `route` por cobertura de capacidades, menor costo y balanceo de pool.
+- [App/mapchat.js](App/mapchat.js): `resolveCliCommand`, `buildAgyArgs`, catálogo de skills `SKILL.md` (`scanSkills`, `loadSelectedSkillsContext`), refinador y evaluador de riesgo (`evaluateRisk`, `refinePrompt`), aislamiento y merge verificado con `git worktree` (`createGitWorktree`, `verifyAndIntegrateWorktree`, `cleanupGitWorktree`), gestor de tareas en segundo plano (`createTaskManager`) y `getMcpPresets`.
+- [App/server.js](App/server.js): servidor HTTP local en `127.0.0.1:4317`, endpoints REST/NDJSON/SSE, carga de MCP sanitizada (`loadMcp`) y bloqueo de herramientas MCP destructivas (`BLOCKED`).
+- [App/index.html](App/index.html): interfaz de chat, selector de carpeta/clonado `gh`, activación de skills, notas permanentes, aprobación de planes, refinador de prompts y monitor de tareas en segundo plano.
+- [App/router.test.js](App/router.test.js) y [App/mapchat.test.js](App/mapchat.test.js): pruebas unitarias y de integración (`git worktree`, skills, refinador, tareas y enrutamiento).
+
+## Documentación del repositorio
+- [AGENTS.md](AGENTS.md): contrato operativo, comandos de verificación y reglas de seguridad.
+- [Documentacion/1_PROGRAMA.md](Documentacion/1_PROGRAMA.md): manual de arquitectura, contrato HTTP e inventario completo de pantallas y controles.
+- [Documentacion/adr/001-arquitectura.md](Documentacion/adr/001-arquitectura.md): decisiones arquitectónicas del runtime ESM sin dependencias, enrutamiento multi-CLI y aislamiento en `git worktree`.
+- [README.md](README.md): guía rápida de instalación y uso.

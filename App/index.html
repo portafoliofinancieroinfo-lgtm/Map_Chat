@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map_Chat · Agent Switch</title>
 <style>
-  :root { --bg:#f6f5f1; --panel:#fff; --ink:#1d1d1b; --mute:#6b6a65; --line:#e3e1da; --claude:#c96442; --agy:#2f6fde; --ok:#227a4b; }
+  :root { --bg:oklch(96.98% 0.0054 95.10); --panel:oklch(100% 0 0); --ink:oklch(23% 0.0038 106.69); --on-ink:oklch(100% 0 0); --mute:oklch(52.36% 0.0078 97.45); --line:oklch(90.94% 0.0097 93.58); --claude:oklch(61.71% 0.1375 39.04); --agy:oklch(56.3% 0.1821 260.61); --ok:oklch(51.57% 0.111 155.38); }
+  .ico { width:14px; height:14px; vertical-align:-2px; margin-right:4px; flex-shrink:0; }
+  .att { margin-top:4px; font-size:12px; opacity:.9; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-columns:310px 1fr; height:100vh; }
   aside { border-right:1px solid var(--line); padding:18px; overflow:auto; background:var(--panel); }
@@ -24,13 +26,13 @@
   .copy { position:absolute; top:4px; right:4px; height:26px; font-size:12px; }
   details { font-size:12px; color:var(--mute); margin-bottom:6px; } summary { cursor:pointer; }
   .stop { margin-left:8px; height:26px; font-size:12px; }
-  .user { align-self:flex-end; background:var(--ink); color:#fff; }
+  .user { align-self:flex-end; background:var(--ink); color:var(--on-ink); }
   .bot { align-self:flex-start; background:var(--panel); border:1px solid var(--line); }
   .meta { font-size:12px; color:var(--mute); margin-bottom:4px; }
   form { display:flex; gap:8px; padding:14px; border-top:1px solid var(--line); background:var(--panel); }
   textarea { flex:1; resize:none; height:56px; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
   select, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:0 12px; background:var(--panel); cursor:pointer; }
-  button { background:var(--ink); color:#fff; border:0; } button:disabled { opacity:.5; cursor:default; }
+  button { background:var(--ink); color:var(--on-ink); border:0; } button:disabled { opacity:.5; cursor:default; }
   button.secondary { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
   .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px 0; background:var(--panel); border-top:1px solid var(--line); font-size:13px; }
   .tools button, .tools input[type=text] { height:32px; background:var(--panel); color:var(--ink); border:1px solid var(--line); }
@@ -54,7 +56,7 @@
   .maps-links a:hover { border-color:var(--agy); }
   .skill-list { display:flex; flex-wrap:wrap; gap:4px; max-height:140px; overflow:auto; }
   .skill-pill { font-size:11px; padding:2px 8px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
-  .skill-pill.on { background:var(--agy); color:#fff; border-color:var(--agy); }
+  .skill-pill.on { background:var(--agy); color:var(--on-ink); border-color:var(--agy); }
   .tasks-bar { padding:8px 14px; background:var(--bg); border-top:1px solid var(--line); font-size:12px; }
   .tasks-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .tasks-head input { flex:1; min-width:180px; height:28px; border:1px solid var(--line); border-radius:6px; padding:0 8px; font:inherit; background:var(--panel); }
@@ -103,9 +105,9 @@
   </div>
 
   <div class="tools">
-    <button type="button" id="pick">📁 Carpeta</button><span id="cwd" title=""></span>
+    <button type="button" id="pick"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Carpeta</button><span id="cwd" title=""></span>
     <input type="text" id="repo" placeholder="dueño/repo" aria-label="Repositorio de GitHub"><button type="button" id="clone">Clonar y abrir</button>
-    <button type="button" id="attach">📎 Adjuntar</button><input type="file" id="files" multiple hidden>
+    <button type="button" id="attach"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Adjuntar</button><input type="file" id="files" multiple hidden>
     <span id="chips"></span>
     <label><input type="checkbox" id="edits"> Permitir editar archivos</label>
     <label title="Crea un git worktree temporal, valida tests y hace merge solo si pasan"><input type="checkbox" id="worktree" checked> Aislar en git worktree</label>
@@ -115,13 +117,18 @@
     <label for="agent" class="tag" hidden>Agente</label>
     <select id="agent" aria-label="Agente"><option value="auto">Auto (ahorro)</option></select>
     <textarea id="msg" placeholder="Escribe una tarea… (Enter envía, Shift+Enter salto de línea)" aria-label="Mensaje"></textarea>
-    <button type="button" id="refine" class="secondary" title="Refinar prompt y generar plan seco">✨ Refinar</button>
+    <button type="button" id="refine" class="secondary" title="Refinar prompt y generar plan seco"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>Refinar</button>
     <button id="send">Enviar</button>
   </form>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const svgIco = (d) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO_WARN = svgIco('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>');
+const ICO_OK = svgIco('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>');
+const ICO_INFO = svgIco('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>');
+const ICO_CLIP = svgIco('<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>');
 
 let files = [];
 let selectedSkills = new Set();
@@ -255,7 +262,7 @@ async function ask({ message, sent = [], agentId, allowEdits, phase }) {
       }) });
     if (!r.ok) throw new Error((await r.json()).error || 'error del servidor');
     let meta = null, text = '', done = null, raf = 0, buf = '';
-    const metaHtml = (secs) => meta ? `<div class="meta">${esc(meta.agentName)} · ${esc(meta.pool)}${phase === 'plan' ? ' · plan' : ''}${secs ? ' · ' + secs : ''}${done && !done.ok ? ' · ⚠ error' : ''}</div><details><summary>Por qué este agente</summary>${esc(meta.reason)}</details>` : '';
+    const metaHtml = (secs) => meta ? `<div class="meta">${esc(meta.agentName)} · ${esc(meta.pool)}${phase === 'plan' ? ' · plan' : ''}${secs ? ' · ' + secs : ''}${done && !done.ok ? ` · ${ICO_WARN}error` : ''}</div><details><summary>Por qué este agente</summary>${esc(meta.reason)}</details>` : '';
     const paint = () => {
       raf = 0;
       wait.innerHTML = metaHtml() + (text ? md(text) : '');
@@ -282,7 +289,7 @@ async function ask({ message, sent = [], agentId, allowEdits, phase }) {
     let wtHtml = '';
     if (done.worktree?.isolated) {
       const wt = done.worktree;
-      const badge = wt.merged ? '✅ Worktree validado y mergeado' : wt.discarded ? '⚠ Worktree descartado (falló validación)' : 'ℹ Worktree sin cambios';
+      const badge = wt.merged ? `${ICO_OK}Worktree validado y mergeado` : wt.discarded ? `${ICO_WARN}Worktree descartado (falló validación)` : `${ICO_INFO}Worktree sin cambios`;
       wtHtml = `<details open><summary>${badge} (${esc(wt.branch || '')})</summary>${wt.validationOutput ? `<pre>${esc(wt.validationOutput)}</pre>` : ''}</details>`;
     }
     wait.innerHTML = metaHtml(((Date.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s') + md(text)
@@ -401,7 +408,9 @@ $('f').onsubmit = async (e) => {
   if (!message) return;
   $('msg').value = ''; $('send').disabled = true;
   const sent = await Promise.all(files.map(async (f) => ({ name: f.name, data: await toB64(f) })));
-  add('user', message + (files.length ? '\n📎 ' + files.map((f) => f.name).join(', ') : ''));
+  const filesHtml = files.length ? `<div class="att">${ICO_CLIP}${files.map((f) => esc(f.name)).join(', ')}</div>` : '';
+  const userEl = add('user', message);
+  if (filesHtml) userEl.insertAdjacentHTML('beforeend', filesHtml);
   files = []; renderChips();
   const allowEdits = $('edits').checked, planFirst = allowEdits && $('plan').checked;
   const res = await ask({ message, sent, agentId: $('agent').value, allowEdits, phase: planFirst ? 'plan' : undefined });
