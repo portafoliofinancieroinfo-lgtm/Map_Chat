@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Switch</title>
+<title>Map_Chat · Agent Switch</title>
 <style>
-  :root { --bg:#f6f5f1; --panel:#fff; --ink:#1d1d1b; --mute:#6b6a65; --line:#e3e1da; --claude:#c96442; --agy:#2f6fde; }
+  :root { --bg:#f6f5f1; --panel:#fff; --ink:#1d1d1b; --mute:#6b6a65; --line:#e3e1da; --claude:#c96442; --agy:#2f6fde; --ok:#227a4b; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-columns:300px 1fr; height:100vh; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-columns:310px 1fr; height:100vh; }
   aside { border-right:1px solid var(--line); padding:18px; overflow:auto; background:var(--panel); }
-  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:20px 0 8px; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:18px 0 8px; }
   .agent { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:13px; }
   .agent b { display:block; } .tag { font-size:11px; color:var(--mute); }
   .pool-claude { border-left:4px solid var(--claude); } .pool-antigravity { border-left:4px solid var(--agy); }
@@ -29,34 +29,61 @@
   .meta { font-size:12px; color:var(--mute); margin-bottom:4px; }
   form { display:flex; gap:8px; padding:14px; border-top:1px solid var(--line); background:var(--panel); }
   textarea { flex:1; resize:none; height:56px; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
-  select, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:0 12px; background:var(--panel); }
-  button { background:var(--ink); color:#fff; border:0; } button:disabled { opacity:.5; }
+  select, button { font:inherit; border-radius:8px; border:1px solid var(--line); padding:0 12px; background:var(--panel); cursor:pointer; }
+  button { background:var(--ink); color:#fff; border:0; } button:disabled { opacity:.5; cursor:default; }
+  button.secondary { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
   .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px 0; background:var(--panel); border-top:1px solid var(--line); font-size:13px; }
   .tools button, .tools input[type=text] { height:32px; background:var(--panel); color:var(--ink); border:1px solid var(--line); }
   .tools input[type=text] { border-radius:8px; padding:0 8px; width:170px; }
-  #cwd { color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:320px; }
-  .chip { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:2px 8px; }
+  #cwd { color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px; }
+  .chip { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:2px 8px; font-size:12px; }
   form { border-top:0; }
-  .approval { border:2px solid var(--claude); width:100%; max-width:760px; }
-  .approval textarea { width:100%; height:200px; margin:6px 0; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; resize:vertical; }
-  .approval .row { display:flex; gap:8px; } .approval button { height:34px; padding:0 14px; }
-  .approval .secondary { background:var(--panel); color:var(--ink); border:1px solid var(--line); }
+  .approval, .refine-card { border:2px solid var(--claude); width:100%; max-width:760px; }
+  .refine-card { border-color:var(--agy); }
+  .approval textarea, .refine-card textarea { width:100%; height:160px; margin:6px 0; padding:8px; border:1px solid var(--line); border-radius:8px; font:inherit; resize:vertical; }
+  .approval .row, .refine-card .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .approval button, .refine-card button { height:32px; padding:0 12px; font-size:13px; }
   .chatrow { display:flex; gap:4px; margin-bottom:4px; }
   .chatrow .open { flex:1; min-width:0; text-align:left; background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:6px 8px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .chatrow.on .open { border-color:var(--ink); font-weight:600; }
   .chatrow .del { width:28px; background:var(--panel); color:var(--mute); border:1px solid var(--line); }
-  #notes { width:100%; height:90px; border:1px solid var(--line); border-radius:8px; padding:6px; font:inherit; font-size:13px; resize:vertical; }
+  #notes { width:100%; height:84px; border:1px solid var(--line); border-radius:8px; padding:6px; font:inherit; font-size:13px; resize:vertical; }
   h2 .mini { float:right; height:22px; font-size:12px; text-transform:none; letter-spacing:0; padding:0 8px; }
+  .maps-links { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .maps-links a { font-size:12px; text-decoration:none; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:3px 8px; }
+  .maps-links a:hover { border-color:var(--agy); }
+  .skill-list { display:flex; flex-wrap:wrap; gap:4px; max-height:140px; overflow:auto; }
+  .skill-pill { font-size:11px; padding:2px 8px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; }
+  .skill-pill.on { background:var(--agy); color:#fff; border-color:var(--agy); }
+  .tasks-bar { padding:8px 14px; background:var(--bg); border-top:1px solid var(--line); font-size:12px; }
+  .tasks-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tasks-head input { flex:1; min-width:180px; height:28px; border:1px solid var(--line); border-radius:6px; padding:0 8px; font:inherit; background:var(--panel); }
+  .tasks-head button { height:28px; font-size:12px; padding:0 10px; }
+  .task-item { margin-top:6px; border:1px solid var(--line); border-radius:8px; background:var(--panel); padding:6px 10px; }
+  .task-item pre { margin:6px 0 0; max-height:130px; overflow:auto; background:var(--bg); padding:6px; border-radius:6px; font-size:11px; white-space:pre-wrap; }
+  .mcp-pre { font-size:11px; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px; overflow:auto; max-height:120px; margin:4px 0; }
   :focus-visible { outline:2px solid var(--agy); outline-offset:2px; }
 </style>
 </head>
 <body>
 <aside>
-  <h1>Agent Switch</h1>
-  <div class="tag">Enruta cada tarea al agente más barato capaz, repartiendo la cuota entre Claude y Antigravity.</div>
+  <h1>Map_Chat</h1>
+  <div class="tag">Familia Maps (Map_Coding · Map_Marketing · Map_Chat). Enruta cada tarea al agente óptimo.</div>
+
+  <h2>Familia Maps &amp; MCP</h2>
+  <div class="maps-links" id="maps-links"></div>
+  <details>
+    <summary>Configuración MCP Map_Coding</summary>
+    <pre class="mcp-pre" id="mcp-json"></pre>
+    <button type="button" id="copy-mcp" class="secondary" style="height:24px;font-size:11px;padding:0 8px;">Copiar JSON MCP</button>
+  </details>
+
   <h2>Conversaciones <button type="button" id="newchat" class="mini">+ Nueva</button></h2><div id="chats"></div>
+  <h2>Skills activables <span id="skills-count" class="tag"></span></h2>
+  <div id="skills-list" class="skill-list"><span class="tag">Cargando skills…</span></div>
+
   <h2>Memoria permanente</h2>
-  <textarea id="notes" aria-label="Notas permanentes" placeholder="Hechos y reglas que todos los agentes deben recordar (ej.: «trabajo en contabilidad colombiana», «responde corto»)"></textarea>
+  <textarea id="notes" aria-label="Notas permanentes" placeholder="Hechos y reglas que todos los agentes deben recordar (ej.: «responde corto»)"></textarea>
   <h2>Cuota usada (costo)</h2><div id="usage"></div>
   <h2>Agentes</h2><div id="agents"></div>
   <h2>GitHub</h2><div id="github" class="tag"></div>
@@ -65,18 +92,30 @@
 </aside>
 <main>
   <div id="log" aria-live="polite"></div>
+
+  <div class="tasks-bar">
+    <div class="tasks-head">
+      <strong>Tareas en segundo plano:</strong>
+      <input type="text" id="task-cmd" placeholder="Comando (ej.: npm.cmd test, pytest -q)" aria-label="Comando en segundo plano">
+      <button type="button" id="task-run">▶ Ejecutar</button>
+    </div>
+    <div id="tasks-list"></div>
+  </div>
+
   <div class="tools">
     <button type="button" id="pick">📁 Carpeta</button><span id="cwd" title=""></span>
     <input type="text" id="repo" placeholder="dueño/repo" aria-label="Repositorio de GitHub"><button type="button" id="clone">Clonar y abrir</button>
     <button type="button" id="attach">📎 Adjuntar</button><input type="file" id="files" multiple hidden>
     <span id="chips"></span>
     <label><input type="checkbox" id="edits"> Permitir editar archivos</label>
+    <label title="Crea un git worktree temporal, valida tests y hace merge solo si pasan"><input type="checkbox" id="worktree" checked> Aislar en git worktree</label>
     <label><input type="checkbox" id="plan" checked> Revisar plan antes de ejecutar</label>
   </div>
   <form id="f">
     <label for="agent" class="tag" hidden>Agente</label>
     <select id="agent" aria-label="Agente"><option value="auto">Auto (ahorro)</option></select>
     <textarea id="msg" placeholder="Escribe una tarea… (Enter envía, Shift+Enter salto de línea)" aria-label="Mensaje"></textarea>
+    <button type="button" id="refine" class="secondary" title="Refinar prompt y generar plan seco">✨ Refinar</button>
     <button id="send">Enviar</button>
   </form>
 </main>
@@ -85,6 +124,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
 let files = [];
+let selectedSkills = new Set();
 const toB64 = (f) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ko; r.readAsDataURL(f); });
 const showCwd = (p) => { $('cwd').textContent = p; $('cwd').title = p; };
 const renderChips = () => { $('chips').innerHTML = files.map((f) => `<span class="chip">${esc(f.name)}</span>`).join(' '); };
@@ -93,10 +133,10 @@ async function post(url, body) {
   if (j.error) throw new Error(j.error);
   return j;
 }
-$('pick').onclick = async () => { try { showCwd((await post('/api/folder', {})).cwd); } catch (e) { alert(e.message); } };
+$('pick').onclick = async () => { try { showCwd((await post('/api/folder', {})).cwd); loadSkills(); } catch (e) { alert(e.message); } };
 $('clone').onclick = async () => {
   $('clone').disabled = true;
-  try { showCwd((await post('/api/clone', { repo: $('repo').value })).cwd); } catch (e) { alert(e.message); }
+  try { showCwd((await post('/api/clone', { repo: $('repo').value })).cwd); loadSkills(); } catch (e) { alert(e.message); }
   $('clone').disabled = false;
 };
 $('attach').onclick = () => $('files').click();
@@ -106,6 +146,47 @@ function renderUsage(u) {
   const max = Math.max(1, ...Object.values(u));
   $('usage').innerHTML = Object.entries(u).map(([p, v]) =>
     `<div class="tag">${p}: ${v}</div><div class="bar"><div style="width:${v / max * 100}%;background:var(--${p === 'claude' ? 'claude' : 'agy'})"></div></div>`).join('');
+}
+
+async function loadSkills() {
+  try {
+    const { skills = [] } = await (await fetch('/api/skills')).json();
+    $('skills-count').textContent = `(${skills.length})`;
+    if (!skills.length) {
+      $('skills-list').innerHTML = '<span class="tag">Sin skills locales</span>';
+      return;
+    }
+    $('skills-list').innerHTML = skills.map((s) =>
+      `<button type="button" class="skill-pill${selectedSkills.has(s.id) ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.descripcion)}">${esc(s.id)}</button>`
+    ).join('');
+  } catch {}
+}
+
+$('skills-list').onclick = (e) => {
+  const btn = e.target.closest('.skill-pill');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (selectedSkills.has(id)) selectedSkills.delete(id);
+  else selectedSkills.add(id);
+  btn.classList.toggle('on', selectedSkills.has(id));
+};
+
+async function loadMcpPresets() {
+  try {
+    const p = await (await fetch('/api/mcp/presets')).json();
+    $('maps-links').innerHTML = (p.familia || [])
+      .filter((x) => x.id !== 'map_chat')
+      .map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.descripcion)}">↗ ${esc(x.nombre)}</a>`)
+      .join('');
+    const cfgStr = JSON.stringify(p.mcpConfig, null, 2);
+    $('mcp-json').textContent = cfgStr;
+    $('copy-mcp').onclick = () => {
+      navigator.clipboard.writeText(cfgStr).then(() => {
+        $('copy-mcp').textContent = 'Copiado';
+        setTimeout(() => { $('copy-mcp').textContent = 'Copiar JSON MCP'; }, 1500);
+      });
+    };
+  } catch {}
 }
 
 async function load() {
@@ -120,7 +201,6 @@ async function load() {
 }
 
 const inline = (t) => t.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-// Markdown mínimo y seguro: todo se escapa con esc() antes de aplicar formato.
 function md(text) {
   return String(text).split('```').map((seg, i) => {
     if (i % 2) return `<div class="code"><button type="button" class="copy">Copiar</button><pre><code>${esc(seg.replace(/^[^\n]*\n/, ''))}</code></pre></div>`;
@@ -152,10 +232,9 @@ function add(cls, text, metaHtml) {
   return d;
 }
 
-// Envía una petición y pinta la respuesta en vivo. Devuelve {text, meta, done} o null si falló o se detuvo.
 async function ask({ message, sent = [], agentId, allowEdits, phase }) {
   const wait = add('bot', '');
-  const chat = cur; // si cambias de conversación mientras responde, el mensaje se guarda en la de origen
+  const chat = cur;
   const t0 = Date.now(), ac = new AbortController();
   const label = document.createElement('span'), stop = document.createElement('button');
   const tick = () => { label.textContent = `Pensando… ${Math.floor((Date.now() - t0) / 1000)} s`; };
@@ -164,12 +243,20 @@ async function ask({ message, sent = [], agentId, allowEdits, phase }) {
   const timer = setInterval(tick, 1000);
   try {
     const r = await fetch('/api/chat', { method:'POST', headers:{ 'Content-Type':'application/json' }, signal: ac.signal,
-      body: JSON.stringify({ message, history: chat.msgs, agentId, files: sent, allowEdits, phase }) });
+      body: JSON.stringify({
+        message,
+        history: chat.msgs,
+        agentId,
+        files: sent,
+        allowEdits,
+        phase,
+        skillIds: [...selectedSkills],
+        aislarWorktree: $('worktree').checked,
+      }) });
     if (!r.ok) throw new Error((await r.json()).error || 'error del servidor');
-    // El servidor envía una línea JSON por evento: meta → text… → done.
     let meta = null, text = '', done = null, raf = 0, buf = '';
     const metaHtml = (secs) => meta ? `<div class="meta">${esc(meta.agentName)} · ${esc(meta.pool)}${phase === 'plan' ? ' · plan' : ''}${secs ? ' · ' + secs : ''}${done && !done.ok ? ' · ⚠ error' : ''}</div><details><summary>Por qué este agente</summary>${esc(meta.reason)}</details>` : '';
-    const paint = () => { // agrupa repintados: como mucho uno por fotograma
+    const paint = () => {
       raf = 0;
       wait.innerHTML = metaHtml() + (text ? md(text) : '');
       if (!done) { tick(); wait.append(label, stop); }
@@ -192,16 +279,23 @@ async function ask({ message, sent = [], agentId, allowEdits, phase }) {
     }
     if (!done) throw new Error('la conexión se cortó antes de terminar');
     cancelAnimationFrame(raf);
+    let wtHtml = '';
+    if (done.worktree?.isolated) {
+      const wt = done.worktree;
+      const badge = wt.merged ? '✅ Worktree validado y mergeado' : wt.discarded ? '⚠ Worktree descartado (falló validación)' : 'ℹ Worktree sin cambios';
+      wtHtml = `<details open><summary>${badge} (${esc(wt.branch || '')})</summary>${wt.validationOutput ? `<pre>${esc(wt.validationOutput)}</pre>` : ''}</details>`;
+    }
     wait.innerHTML = metaHtml(((Date.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s') + md(text)
+      + wtHtml
       + (done.diff ? `<details open><summary>Archivos cambiados (git status)</summary><pre>${esc(done.diff)}</pre></details>` : '');
     chat.msgs.push({ role:'user', text:message }, { role:'assistant', text });
-    chat.msgs.splice(0, Math.max(0, chat.msgs.length - 200)); // tope: últimos 200 mensajes
+    chat.msgs.splice(0, Math.max(0, chat.msgs.length - 200));
     if (chat.title === 'Nueva conversación') chat.title = message.slice(0, 40);
     renderChats(); saveMem();
     renderUsage(done.usage);
     return { text, meta, done };
   } catch (err) {
-    if (err.name === 'AbortError') wait.append(' — Detenido por el usuario'); // conserva lo ya escrito
+    if (err.name === 'AbortError') wait.append(' — Detenido por el usuario');
     else wait.append(`\nError: ${err.message}`);
     label.remove(); stop.remove();
     return null;
@@ -210,7 +304,6 @@ async function ask({ message, sent = [], agentId, allowEdits, phase }) {
   }
 }
 
-// Puerta de aprobación: el plan es editable y nada se ejecuta hasta pulsar "Aprobar".
 function showApproval(message, plan) {
   const card = document.createElement('div');
   card.className = 'msg bot approval';
@@ -226,12 +319,81 @@ function showApproval(message, plan) {
     if (!approved) return;
     card.textContent = 'Plan aprobado: ejecutando…';
     $('send').disabled = true;
-    // Se mantiene el mismo agente que planificó: ya conoce la tarea.
     await ask({ message: `Ejecuta exactamente este plan aprobado por el usuario, sin añadir pasos.\n\nPlan:\n${approved}\n\nTarea original: ${message}`,
       agentId: plan.meta.agent, allowEdits: true });
     $('send').disabled = false; $('msg').focus();
   };
 }
+
+// --- Refinador de prompts ---
+$('refine').onclick = async () => {
+  const raw = $('msg').value.trim();
+  if (!raw) return;
+  $('refine').disabled = true;
+  try {
+    const r = await post('/api/refinar', { prompt: raw });
+    const card = document.createElement('div');
+    card.className = 'msg bot refine-card';
+    card.innerHTML = `<div class="meta">Refinador · riesgo: <strong>${esc(r.enrutamiento.nivel_riesgo)}</strong> · pool sugerido: ${esc(r.enrutamiento.pool_recomendado)}</div>`
+      + `<div class="tag">${esc(r.enrutamiento.motivo)}</div>`
+      + '<textarea aria-label="Prompt refinado"></textarea>'
+      + (r.preguntas?.length ? `<div class="tag"><strong>Preguntas sugeridas:</strong><ul>${r.preguntas.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>` : '')
+      + `<div class="tag"><strong>Plan seco:</strong><ol>${(r.plan_seco || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>`
+      + '<div class="row"><button type="button" class="apply">Usar prompt refinado</button><button type="button" class="secondary close">Cerrar</button></div>';
+    const ta = card.querySelector('textarea');
+    ta.value = r.prompt_refinado;
+    card.querySelector('.apply').onclick = () => { $('msg').value = ta.value; $('msg').focus(); card.remove(); };
+    card.querySelector('.close').onclick = () => card.remove();
+    $('log').append(card); card.scrollIntoView({ block: 'end' });
+  } catch (e) {
+    alert(e.message);
+  }
+  $('refine').disabled = false;
+};
+
+// --- Tareas en segundo plano (SSE) ---
+function attachTaskStream(tarea) {
+  const item = document.createElement('div');
+  item.className = 'task-item';
+  item.innerHTML = `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <span><strong>${esc(tarea.label)}</strong> · <span class="t-status">${esc(tarea.status)}</span></span>
+    <button type="button" class="secondary t-stop" style="height:24px;font-size:11px;padding:0 8px;">Detener</button>
+  </div><pre></pre>`;
+  const pre = item.querySelector('pre');
+  const st = item.querySelector('.t-status');
+  const stopBtn = item.querySelector('.t-stop');
+  $('tasks-list').prepend(item);
+
+  const es = new EventSource(`/api/tareas/${encodeURIComponent(tarea.id)}/stream`);
+  es.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === 'out') {
+      pre.textContent += msg.chunk;
+      pre.scrollTop = pre.scrollHeight;
+    } else if (msg.type === 'done') {
+      st.textContent = `${msg.status} (código ${msg.code})`;
+      stopBtn.disabled = true;
+      es.close();
+    }
+  };
+  es.onerror = () => es.close();
+  stopBtn.onclick = async () => {
+    stopBtn.disabled = true;
+    await post(`/api/tareas/${encodeURIComponent(tarea.id)}/stop`, {});
+  };
+}
+
+$('task-run').onclick = async () => {
+  const command = $('task-cmd').value.trim();
+  if (!command) return;
+  try {
+    const { tarea } = await post('/api/tareas', { command });
+    $('task-cmd').value = '';
+    attachTaskStream(tarea);
+  } catch (e) {
+    alert(e.message);
+  }
+};
 
 $('f').onsubmit = async (e) => {
   e.preventDefault();
@@ -247,6 +409,7 @@ $('f').onsubmit = async (e) => {
   $('send').disabled = false; $('msg').focus();
 };
 $('msg').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } };
+
 // --- Memoria entre sesiones ---
 let mem = { notes: '', chats: [] }, cur = null, saveT = 0;
 const saveMem = (now) => { clearTimeout(saveT); saveT = setTimeout(() => fetch('/api/memory', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(mem) }), now ? 0 : 300); };
@@ -274,7 +437,7 @@ $('chats').onclick = (e) => {
   mem.chats[0] ? openChat(mem.chats[0]) : newChat();
 };
 fetch('/api/memory').then((r) => r.json()).then((m) => { mem = m; $('notes').value = m.notes || ''; mem.chats.length ? openChat(mem.chats[0]) : newChat(); });
-load(); setTimeout(load, 15000);
+load(); loadSkills(); loadMcpPresets(); setTimeout(load, 15000);
 </script>
 </body>
 </html>
