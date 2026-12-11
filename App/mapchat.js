@@ -372,6 +372,43 @@ export async function verifyAndIntegrateWorktree(wtInfo, customValidator = null)
 
 // --- 5. Cola de tareas en segundo plano + streaming en vivo ---
 
+export function parseCommandString(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return [];
+  const tokens = [];
+  let current = '';
+  let quote = null;
+  let hasToken = false;
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < raw.length && (raw[i + 1] === '"' || raw[i + 1] === '\\')) {
+        current += raw[++i];
+      } else if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+      hasToken = true;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        tokens.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) tokens.push(current);
+  return tokens;
+}
+
 export function createTaskManager() {
   const tasks = new Map();
   let seq = 1;
@@ -380,10 +417,16 @@ export function createTaskManager() {
     const cmdStr = String(command || '').trim();
     if (!cmdStr) throw new Error('Comando vacío.');
     const id = `t-${Date.now()}-${seq++}`;
-    const isStringCmd = !args.length && /\s/.test(cmdStr);
-    const resolved = isStringCmd ? { executable: cmdStr, shell: true } : resolveCliCommand(cmdStr);
+    let executable = cmdStr;
+    let finalArgs = Array.isArray(args) ? [...args] : [];
+    if (!finalArgs.length && /\s/.test(cmdStr)) {
+      const parsed = parseCommandString(cmdStr);
+      if (!parsed.length) throw new Error('Comando vacío.');
+      [executable, ...finalArgs] = parsed;
+    }
+    const resolved = resolveCliCommand(executable);
 
-    const proc = spawn(resolved.executable, args, {
+    const proc = spawn(resolved.executable, finalArgs, {
       cwd: cwd || process.cwd(),
       windowsHide: true,
       shell: resolved.shell,

@@ -142,6 +142,15 @@ test('createTaskManager ejecuta tareas en segundo plano y permite detenerlas', a
   });
   const stopped = tm.stopTask(t2.id);
   assert.equal(stopped.status, 'stopped');
+
+  const t3 = tm.startTask({
+    command: `"${process.execPath}" -e "console.log('sin-shell')"`,
+    label: 'string-con-espacios',
+  });
+  await new Promise((r) => setTimeout(r, 250));
+  const done3 = tm.getTask(t3.id);
+  assert.equal(done3.status, 'done');
+  assert.match(done3.output, /sin-shell/);
 });
 
 test('getMcpPresets expone familia Maps y configuracion MCP de Map_Coding', () => {
