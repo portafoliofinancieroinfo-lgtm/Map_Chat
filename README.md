@@ -26,4 +26,4 @@ Abre http://localhost:4317. El servidor solo escucha en `127.0.0.1`.
 
 ## Licencia
 
-MIT, ver [LICENSE](LICENSE).
+Propietaria (todos los derechos reservados), ver [LICENSE](LICENSE).

@@ -11,7 +11,7 @@ La aplicación corre en Node.js 20+ con módulos ESM nativos sin dependencias ex
 ## Arquitectura y modulos reales (`App/`)
 El sistema se organiza en cinco archivos de producción y dos suites de pruebas dentro de `App/`:
 
-1. **`App/package.json`:** define el paquete ESM privado `agent-switch` (licencia MIT) y los scripts `npm start` (`node server.js`) y `npm test` (`node --test`).
+1. **`App/package.json`:** define el paquete ESM privado `agent-switch` (licencia propietaria) y los scripts `npm start` (`node server.js`) y `npm test` (`node --test`).
 2. **`App/router.js`:**
    - Declara `AGENTS` con `id`, `name`, `pool`, `cli`, `model`, `cost` y `skills`.
    - Define `KEYWORDS` y `detectSkills(text)` para inferir capacidades (`codigo`, `correo`, `drive`, `figma`, `canva`, `docs`, `empleo`, `contabilidad`, `penpot`, `datos`, `busqueda`, `traduccion`, `resumen`, `complejo` y `documento_largo` cuando supera 1500 caracteres).
